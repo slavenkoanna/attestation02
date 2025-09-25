@@ -78,6 +78,10 @@ public class Game {
         forest.getItems().add(new Potion("Малое зелье", 5));
         forest.setMonster(new Monster("Волк", 1, 8));
 
+        //добавление инвентаря для комнат
+        cave.getItems().add(new Potion("Зелье восстановления", 20));
+        lake.getItems().add(new Potion("Зелье бессмертия", 100));
+
         state.setCurrent(square);
     }
 
