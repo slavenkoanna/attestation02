@@ -38,7 +38,20 @@ public class Game {
             }
         });
         commands.put("take", (ctx, a) -> {
-            throw new InvalidCommandException("TODO-2: реализуйте взятие предмета");
+            if(ctx.getCurrent().getItems().stream().count() == 0) {
+                //ошибка возникает, если команда применяется к комнате, в которой нет инвентаря
+                throw new InvalidCommandException("Ошибка взятия предмета: нельзя поднять пустоту");
+            }else if(a.size() > 0){
+                // проверяем, что у команды нет параметра
+                System.out.println("Попытка поднять предмет " + a.toString());
+                throw  new InvalidCommandException("Нельзя самому выбрать предмет");
+            }
+            else{
+                //добавляем в инвентарь
+                String currentItem = String.join(" ", ctx.getCurrent().getItems().get(0).getName());
+                System.out.println("Нашли инвентарь: " + currentItem);
+               // ctx.getPlayer().getInventory().add(ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(currentItem)).findFirst());
+            }
         });
         commands.put("inventory", (ctx, a) -> {
             System.out.println("TODO-3: вывести инвентарь (Streams)");
