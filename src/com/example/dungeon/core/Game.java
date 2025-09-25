@@ -29,7 +29,13 @@ public class Game {
         });
         commands.put("look", (ctx, a) -> System.out.println(ctx.getCurrent().describe()));
         commands.put("move", (ctx, a) -> {
-            throw new InvalidCommandException("TODO-1: реализуйте перемещение игрока");
+            String moveIn = String.join(" ", a);
+            System.out.println("Переход в направлении " + moveIn);
+            if(ctx.getCurrent().getNeighbors().get(moveIn) == null){
+                throw new InvalidCommandException("Ошибка перемещения игрока. В указанном направлении нет локации");
+            }else{
+                ctx.setCurrent(ctx.getCurrent().getNeighbors().get(moveIn));
+            }
         });
         commands.put("take", (ctx, a) -> {
             throw new InvalidCommandException("TODO-2: реализуйте взятие предмета");
