@@ -65,10 +65,15 @@ public class Game {
         Room square = new Room("Площадь", "Каменная площадь с фонтаном.");
         Room forest = new Room("Лес", "Шелест листвы и птичий щебет.");
         Room cave = new Room("Пещера", "Темно и сыро.");
+        //добавление новой комнаты. Расположение - к северу от Леса
+        Room lake = new Room("Озеро", "Тихий плеск волн и безмолвие");
+
         square.getNeighbors().put("north", forest);
+        forest.getNeighbors().put("north", lake); //добавление перемещения из леса к озеру
         forest.getNeighbors().put("south", square);
         forest.getNeighbors().put("east", cave);
         cave.getNeighbors().put("west", forest);
+        lake.getNeighbors().put("south", forest); //добавление перемещения от озера к лесу
 
         forest.getItems().add(new Potion("Малое зелье", 5));
         forest.setMonster(new Monster("Волк", 1, 8));
