@@ -30,11 +30,12 @@ public class Game {
         commands.put("look", (ctx, a) -> System.out.println(ctx.getCurrent().describe()));
         commands.put("move", (ctx, a) -> {
             String moveIn = String.join(" ", a);
-            System.out.println("Переход в направлении " + moveIn);
             if(ctx.getCurrent().getNeighbors().get(moveIn) == null){
                 throw new InvalidCommandException("Ошибка перемещения игрока. В указанном направлении нет локации");
             }else{
+                System.out.println("Вы перешли в: " + ctx.getCurrent().getNeighbors().get(moveIn).getName());
                 ctx.setCurrent(ctx.getCurrent().getNeighbors().get(moveIn));
+                commands.get("look").execute(ctx, a);
             }
         });
         commands.put("take", (ctx, a) -> {
@@ -49,7 +50,7 @@ public class Game {
             else{
                 //добавляем в инвентарь
                 String currentItem = String.join(" ", ctx.getCurrent().getItems().get(0).getName());
-                System.out.println("Нашли инвентарь: " + currentItem);
+                System.out.println("Взято: " + currentItem);
                // ctx.getPlayer().getInventory().add(ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(currentItem)).findFirst());
             }
         });
