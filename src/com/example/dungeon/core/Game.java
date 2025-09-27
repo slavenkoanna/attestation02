@@ -42,16 +42,23 @@ public class Game {
             if(ctx.getCurrent().getItems().stream().count() == 0) {
                 //ошибка возникает, если команда применяется к комнате, в которой нет инвентаря
                 throw new InvalidCommandException("Ошибка взятия предмета: нельзя поднять пустоту");
-            }else if(a.size() > 0){
+            }else if(a.size() == 0){
                 // проверяем, что у команды нет параметра
-                System.out.println("Попытка поднять предмет " + a.toString());
-                throw  new InvalidCommandException("Нельзя самому выбрать предмет");
+                throw  new InvalidCommandException("Нужно выбрать предмет");
+            }
+            else if(a.size() > 0){
+                // проверяем, что у команды есть параметр
+                String currentItem = String.join(" ", a);
+                Optional<Item> isExist = ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(currentItem)).findFirst();
+                if(isExist.isPresent()){
+                    System.out.println("Взято: " + isExist.get().getName());
+                }else if(isExist.isEmpty()){
+                    throw  new InvalidCommandException("Оглядись внимательнее, воин. Нет такого предмета поблизости");
+                }
+
             }
             else{
-                //добавляем в инвентарь
-                String currentItem = String.join(" ", ctx.getCurrent().getItems().get(0).getName());
-                System.out.println("Взято: " + currentItem);
-               // ctx.getPlayer().getInventory().add(ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(currentItem)).findFirst());
+                throw  new InvalidCommandException("Здесь нет того, что ты ищещь");
             }
         });
         commands.put("inventory", (ctx, a) -> {
