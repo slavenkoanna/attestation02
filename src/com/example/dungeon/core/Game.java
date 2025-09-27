@@ -52,17 +52,33 @@ public class Game {
                 Optional<Item> isExist = ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(currentItem)).findFirst();
                 if(isExist.isPresent()){
                     System.out.println("Взято: " + isExist.get().getName());
+                    ctx.getPlayer().getInventory().add(isExist.get());
+                   // System.out.println( ctx.getPlayer().getInventory().get(0).getName());
                 }else if(isExist.isEmpty()){
                     throw  new InvalidCommandException("Оглядись внимательнее, воин. Нет такого предмета поблизости");
                 }
-
             }
             else{
                 throw  new InvalidCommandException("Здесь нет того, что ты ищещь");
             }
         });
         commands.put("inventory", (ctx, a) -> {
-            System.out.println("TODO-3: вывести инвентарь (Streams)");
+            List<Item> itemList = new ArrayList<>();
+            for(int i=0; i < ctx.getPlayer().getInventory().stream().count(); i++ ){
+                itemList.add(ctx.getPlayer().getInventory().get(i));
+            }
+
+            if(itemList.size()==0){
+                System.out.println("В инвентаре нет предметов");
+            }else{
+                System.out.println("Инвентарь:");
+                for (Item item: itemList){
+                    System.out.println(item.getName());
+                }
+            }
+
+
+           // System.out.println("TODO-3: вывести инвентарь (Streams)");
         });
         commands.put("use", (ctx, a) -> {
             throw new InvalidCommandException("TODO-4: реализуйте использование предмета");
