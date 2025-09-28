@@ -84,13 +84,22 @@ public class Game {
             }catch (Exception e){
                 throw new InvalidCommandException("Что-то пошло не так");
             }
-
-
-
-           // System.out.println("TODO-3: вывести инвентарь (Streams)");
         });
         commands.put("use", (ctx, a) -> {
-            throw new InvalidCommandException("TODO-4: реализуйте использование предмета");
+            String useItem = String.join(" ", a);
+            if(useItem.isEmpty()){
+                throw new InvalidCommandException("Поспешишь - людей насмешишь. Выбери предмет");
+            }else{
+                Optional<Item> isItemExist = ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(useItem)).findFirst();
+                if(isItemExist.isPresent()){
+                    System.out.println("Использовано: " + isItemExist.get().getName());
+                    isItemExist.get().apply(ctx);
+                }else{
+                    throw new InvalidCommandException("Осмотри внимательнее аптечку. Нельзя использовать то, чего нет");
+                }
+
+            }
+            //throw new InvalidCommandException("TODO-4: реализуйте использование предмета");
         });
         commands.put("fight", (ctx, a) -> {
             throw new InvalidCommandException("TODO-5: реализуйте бой");
