@@ -6,6 +6,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Game {
     private final GameState state = new GameState();
@@ -67,15 +68,23 @@ public class Game {
             for(int i=0; i < ctx.getPlayer().getInventory().stream().count(); i++ ){
                 itemList.add(ctx.getPlayer().getInventory().get(i));
             }
-
-            if(itemList.size()==0){
-                System.out.println("В инвентаре нет предметов");
-            }else{
-                System.out.println("Инвентарь:");
-                for (Item item: itemList){
-                    System.out.println(item.getName());
+            try {
+                if(itemList.size()==0){
+                    System.out.println("В инвентаре нет предметов");
+                }else{
+                    Map<String, List<Item>> inventoryMap = itemList.stream().collect(Collectors.groupingBy(item -> item.getClass().getSimpleName()));
+                    inventoryMap.forEach((potion,items)->items.stream().map(Item::getName).sorted().toList());
+                    System.out.println("Инвентарь:");
+                    inventoryMap.forEach(
+                            (potion,items)->
+                                    System.out.println(potion +
+                                            "(" + items.stream().filter(item -> item.getClass().getSimpleName().equals(potion)).count()+"):" +
+                                            items.stream().map(Item::getName).sorted().toList().toString()));
                 }
+            }catch (Exception e){
+                throw new InvalidCommandException("Что-то пошло не так");
             }
+
 
 
            // System.out.println("TODO-3: вывести инвентарь (Streams)");
@@ -113,6 +122,7 @@ public class Game {
         lake.getNeighbors().put("south", forest); //добавление перемещения от озера к лесу
 
         forest.getItems().add(new Potion("Малое зелье", 5));
+        forest.getItems().add(new Potion("Среднее зелье", 10));
         forest.setMonster(new Monster("Волк", 1, 8));
 
         //добавление инвентаря для комнат
