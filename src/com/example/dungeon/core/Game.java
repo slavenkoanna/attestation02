@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 public class Game {
     private final GameState state = new GameState();
     private final Map<String, Command> commands = new LinkedHashMap<>();
+    private int scoreHero = 100;
+    private int scoreMonster = 100;
 
     static {
         WorldInfo.touch("Game");
@@ -99,10 +101,31 @@ public class Game {
                 }
 
             }
-            //throw new InvalidCommandException("TODO-4: реализуйте использование предмета");
         });
         commands.put("fight", (ctx, a) -> {
-            throw new InvalidCommandException("TODO-5: реализуйте бой");
+            Monster monster = ctx.getCurrent().getMonster();
+            String room = ctx.getCurrent().getName();
+            Player hero = ctx.getPlayer();
+            System.out.println("В локации " + room + " прячется " + monster.getName() + ". Характеристики: " + monster.getLevel() + " " + monster.getHp());
+            Random randomFightHero = new Random();
+            Random randomFightMonster = new Random();
+            int fightHero = randomFightHero.nextInt(6);
+            int fightMonster = randomFightMonster.nextInt(6);
+            if(fightMonster == 0){
+                System.out.println("Монстр промахнулся");
+            }else{
+                monster.setHp(monster.getHp()-fightHero);
+            }
+            if(fightHero == 0){
+                System.out.println("Будь точнее, воин. Монстр не получил урона");
+            }else{
+                hero.setHp(hero.getHp()-fightMonster);
+            }
+           // scoreMonster = scoreMonster - monster.getHp();
+           // monster.setHp();
+            System.out.println("Вы бьете " + monster.getName() + " на " + fightHero + ". HP монстра: " + monster.getHp());
+
+            //throw new InvalidCommandException("TODO-5: реализуйте бой");
         });
         commands.put("save", (ctx, a) -> SaveLoad.save(ctx));
         commands.put("load", (ctx, a) -> SaveLoad.load(ctx));
