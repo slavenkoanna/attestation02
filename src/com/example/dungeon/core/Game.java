@@ -130,7 +130,7 @@ public class Game {
                             System.out.println("Монстр промахнулся");
                         } else {
                             monster.setHp(monster.getHp() - fightHero);
-                            System.out.println(monster.getName() + " наносит удар на " + fightMonster + ". Ваш уровень здоровья: " + monster.getHp());
+                            System.out.println(monster.getName() + " отвечает на " + fightMonster + ". Ваш HP: " + monster.getHp());
                         }
 
                     }else{
@@ -150,9 +150,14 @@ public class Game {
 
             //throw new InvalidCommandException("TODO-5: реализуйте бой");
         });
+        commands.put("gc-stats", (ctx, a) ->{
+            Runtime runtime = Runtime.getRuntime();
+            System.out.println("used / free / total = " + (runtime.totalMemory()-runtime.freeMemory()) +" / " + runtime.freeMemory() + " / "+ runtime.totalMemory());
+        });
         commands.put("save", (ctx, a) -> SaveLoad.save(ctx));
         commands.put("load", (ctx, a) -> SaveLoad.load(ctx));
         commands.put("scores", (ctx, a) -> SaveLoad.printScores());
+        commands.put("about", (ctx, a) -> System.out.println("Аттестационная работа Славенко Анны. Приятного времяпрепровождения"));
         commands.put("exit", (ctx, a) -> {
             System.out.println("Пока!");
             System.exit(0);
