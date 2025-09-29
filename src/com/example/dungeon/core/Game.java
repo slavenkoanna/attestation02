@@ -93,9 +93,10 @@ public class Game {
                 throw new InvalidCommandException("Поспешишь - людей насмешишь. Выбери предмет");
             }else{
                 Optional<Item> isItemExist = ctx.getCurrent().getItems().stream().filter(item -> item.getName().equals(useItem)).findFirst();
-                if(isItemExist.isPresent()){
+                Optional<Item> inInventory = ctx.getPlayer().getInventory().stream().filter(item -> item.getName().equals(useItem)).findFirst();
+                if(isItemExist.isPresent() && inInventory.isPresent()){
                     System.out.println("Использовано: " + isItemExist.get().getName());
-                    isItemExist.get().apply(ctx);
+                    inInventory.get().apply(ctx);
                 }else{
                     throw new InvalidCommandException("Осмотри внимательнее аптечку. Нельзя использовать то, чего нет");
                 }
@@ -103,27 +104,49 @@ public class Game {
             }
         });
         commands.put("fight", (ctx, a) -> {
-            Monster monster = ctx.getCurrent().getMonster();
-            String room = ctx.getCurrent().getName();
-            Player hero = ctx.getPlayer();
-            System.out.println("В локации " + room + " прячется " + monster.getName() + ". Характеристики: " + monster.getLevel() + " " + monster.getHp());
-            Random randomFightHero = new Random();
-            Random randomFightMonster = new Random();
-            int fightHero = randomFightHero.nextInt(6);
-            int fightMonster = randomFightMonster.nextInt(6);
-            if(fightMonster == 0){
-                System.out.println("Монстр промахнулся");
-            }else{
-                monster.setHp(monster.getHp()-fightHero);
+            try {
+                Monster monster = ctx.getCurrent().getMonster();
+                String room = ctx.getCurrent().getName();
+                Player hero = ctx.getPlayer();
+                if (monster.getName().isBlank() || monster.getName().isEmpty()) {
+                    throw new InvalidCommandException("Бой с тенью? Тренировка не помешает, но врага тут нет.");
+                } else {
+                   // System.out.println("В локации " + room + " прячется " + monster.getName() + ". Характеристики: уровень -" + monster.getLevel() + " здоровье-" + monster.getHp());
+                    Random randomFightHero = new Random();
+                    Random randomFightMonster = new Random();
+                    int fightHero = randomFightHero.nextInt(6);
+                    int fightMonster = randomFightMonster.nextInt(6);
+                    if(hero.getHp() > 0 && monster.getHp() >0){
+                        //если герой наносит удар
+                        if (fightHero == 0) {
+                            System.out.println("Будь точнее, воин. Монстр не получил урона");
+                        } else {
+                            hero.setHp(hero.getHp() - fightMonster);
+                            System.out.println("Вы бьете " + monster.getName() + " на " + fightHero + ". HP монстра: " + monster.getHp());
+                        }
+
+                        //очередь наносить удар у монстра
+                        if (fightMonster == 0) {
+                            System.out.println("Монстр промахнулся");
+                        } else {
+                            monster.setHp(monster.getHp() - fightHero);
+                            System.out.println(monster.getName() + " наносит удар на " + fightMonster + ". Ваш уровень здоровья: " + monster.getHp());
+                        }
+
+                    }else{
+                        if (monster.getHp() <= 0) {
+                            System.out.println("Враг повержен. Это была эпичная битва");
+                            commands.get("exit").execute(ctx, a);
+                        }
+                        if (hero.getHp() <= 0) {
+                            System.out.println("Воин пал... Летопись истории будет хранить о нем память");
+                            commands.get("exit").execute(ctx,a);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                throw new InvalidCommandException("Бой с тенью? Тренировка не помешает, но врага тут нет.");
             }
-            if(fightHero == 0){
-                System.out.println("Будь точнее, воин. Монстр не получил урона");
-            }else{
-                hero.setHp(hero.getHp()-fightMonster);
-            }
-           // scoreMonster = scoreMonster - monster.getHp();
-           // monster.setHp();
-            System.out.println("Вы бьете " + monster.getName() + " на " + fightHero + ". HP монстра: " + monster.getHp());
 
             //throw new InvalidCommandException("TODO-5: реализуйте бой");
         });
