@@ -36,9 +36,17 @@ public class Game {
             if(ctx.getCurrent().getNeighbors().get(moveIn) == null){
                 throw new InvalidCommandException("Ошибка перемещения игрока. В указанном направлении нет локации");
             }else{
-                System.out.println("Вы перешли в: " + ctx.getCurrent().getNeighbors().get(moveIn).getName());
-                ctx.setCurrent(ctx.getCurrent().getNeighbors().get(moveIn));
-                commands.get("look").execute(ctx, a);
+                Optional<Item> hasKey = ctx.getPlayer().getInventory().stream().filter(item -> item.getName().equals("Ключ")).findFirst();
+                if(ctx.getCurrent().getNeighbors().get(moveIn).getName().equals("Замок") && hasKey.isPresent()){
+                    System.out.println("Замок принадлежит отныне победителю. \nСохранение игры");
+                    commands.get("save").execute(ctx,a);
+                }else if(ctx.getCurrent().getNeighbors().get(moveIn).getName().equals("Замок") && !hasKey.isPresent()){
+                    System.out.println("Дверь закрыта. Найди ключ и впиши свое имя в историю. Перемещение в локацию невозможно");
+                }else {
+                    System.out.println("Вы перешли в: " + ctx.getCurrent().getNeighbors().get(moveIn).getName());
+                    ctx.setCurrent(ctx.getCurrent().getNeighbors().get(moveIn));
+                    commands.get("look").execute(ctx, a);
+                }
             }
         });
         commands.put("take", (ctx, a) -> {
@@ -136,7 +144,8 @@ public class Game {
                     }else{
                         if (monster.getHp() <= 0) {
                             System.out.println("Враг повержен. Это была эпичная битва");
-                            commands.get("exit").execute(ctx, a);
+                            ctx.getCurrent().getItems().add(new Potion("Ключ", 0));
+                            System.out.println("Выпал 'Ключ'. Возьми его, замок ждет героя");
                         }
                         if (hero.getHp() <= 0) {
                             System.out.println("Воин пал... Летопись истории будет хранить о нем память");
@@ -147,8 +156,6 @@ public class Game {
             } catch (Exception e) {
                 throw new InvalidCommandException("Бой с тенью? Тренировка не помешает, но врага тут нет.");
             }
-
-            //throw new InvalidCommandException("TODO-5: реализуйте бой");
         });
         commands.put("gc-stats", (ctx, a) ->{
             Runtime runtime = Runtime.getRuntime();
@@ -173,6 +180,8 @@ public class Game {
         Room cave = new Room("Пещера", "Темно и сыро.");
         //добавление новой комнаты. Расположение - к северу от Леса
         Room lake = new Room("Озеро", "Тихий плеск волн и безмолвие");
+        //добавление локации "Замок". Расположение - к востоку от Озера
+        Room castle = new Room("Замок", "Ты почти у цели, воин. Найди ключ и открой дверь");
 
         square.getNeighbors().put("north", forest);
         forest.getNeighbors().put("north", lake); //добавление перемещения из леса к озеру
@@ -180,6 +189,8 @@ public class Game {
         forest.getNeighbors().put("east", cave);
         cave.getNeighbors().put("west", forest);
         lake.getNeighbors().put("south", forest); //добавление перемещения от озера к лесу
+        lake.getNeighbors().put("east", castle); //добавление перемещения от озера к замку
+        castle.getNeighbors().put("west", lake); //добавление перемещения от замка к озеру
 
         forest.getItems().add(new Potion("Малое зелье", 5));
         forest.getItems().add(new Potion("Среднее зелье", 10));
